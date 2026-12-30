@@ -1,3 +1,7 @@
+import {obterAgendaPublica} from './lib/school-calendar.mjs';
+import {criarRouterProgramacoes} from './lib/editorial-publication-jobs.js';
+import {createMuralRouter} from './lib/caravana-mural.js';
+import {createScheduleRouter} from './lib/editorial-schedules.js';
 /**
  * Campo Digital — Backend do SabIA, Inteligência do Território
  * EEMPC Francisco Araújo Barros · Ceará Científico 2026
@@ -18,9 +22,20 @@ import express from 'express';
 import cors from 'cors';
 import { GoogleGenAI } from '@google/genai';
 import dotenv from 'dotenv';
+import { readFileSync } from 'node:fs';
 import { createRateLimiter } from './lib/rate-limit.js';
+import { validateRequest } from './lib/validate-request.js';
+import { buildAcervoContext } from './lib/acervo.js';
+import { normalizeAnswer } from './lib/assistant-answer.js';
+import { createEditorialAuth } from './lib/editorial-auth.js';
+import {createTeamRouter} from './lib/editorial-team.js';
+import { createEditorialImageRouter } from './lib/editorial-images.js';
+import { CARD_PROMPT, validateCardSource, cardSelectionSource, validateCardSelection } from './lib/editorial-cards.js';
+import { createReportRouter } from './lib/editorial-report.js';
+import { createPublicationRouter } from './lib/editorial-publication.js';
+import { createDraftRouter } from './lib/editorial-drafts.js';
 
-dotenv.config();
+dotenv.config({ path: process.env.DOTENV_CONFIG_PATH || '.env' });
 
 // ── Configuração ─────────────────────────────────────────────────────────────
 const PORT         = parseInt(process.env.PORT        || '3001', 10);
@@ -77,80 +92,7 @@ ERRADO (não faça isso):
 CONTEÚDO DO PORTAL
 ══════════════════════════════════════
 
-## HISTÓRIA DO ASSENTAMENTO LAGOA DO MINEIRO
-Localização: Itarema, litoral oeste do Ceará
-Famílias: 214, em 7 comunidades — Saguim, Lagoa do Mineiro, Mineiro Velho, Corrente, Barbosa, Cedro, Córrego das Moças
-
-Origem: Até 1985, ~150 famílias viviam como moradores de condição nas terras de Francisco Teófilo de Andrade. Em 1985, o padre Aristides anunciou a venda das terras à empresa DUCOCO (coco).
-
-Resistência: Trabalhadores organizados pelas CEBs, apoiados pela Diocese de Itapipoca e Dom Paulo. 90 trabalhadores derrubaram a cerca da DUCOCO diante de 16 policiais. 3 mártires mortos: Francisco Araújo Barros (baleado e degolado durante trabalho de broca) e dois outros.
-
-Marcos históricos:
-- Até 1985: 150 famílias como moradores de condição
-- 1986: Derrubada da cerca; 3 mártires; Decreto nº 92.826; Posse formal 19/09/1986
-- 1987: Criação oficial — Portaria 573/MIRAD
-- 1991: Fundação da COPAGLAM com 204 membros (14/04/1991)
-- 1998: Construção do Açude Corrente — 731.250 m³
-- 03/03/2011: Início da EEMPC Francisco Araújo Barros (Decreto CE 30.493)
-- 2022-2023: Implantação dos cursos técnicos (Informática e Agropecuária)
-- 2025: 179 estudantes matriculados
-
-## PLANTAS MEDICINAIS (12 espécies — Turma Manoel Louvado, 2º Ano A Técnico, Ceará Científico 2025)
-1. Chanana (Turnera subulata) — inflamações, infecções urinárias; chá 10g/litro; evitar na gravidez
-2. Pata de Vaca (Bauhinia forficata) — diabetes tipo 2, diurético; não substituir medicação
-3. Carnaúba (Copernicia prunifera) — febre, diurético, antimicrobiano (símbolo do Ceará)
-4. Torém (Cecropia pachystachya) — tosse, bronquite, pressão alta; xarope com mel
-5. Bredo (Amaranthus deflexus) — anti-inflamatório, nutritivo (ferro e proteínas)
-6. Quebra-Pedra (Phyllanthus niruri) — cálculos renais, proteção hepática
-7. Janaguba (Himatanthus drasticus) — inflamações, úlceras; látex tóxico em dose elevada
-8. Alecrim-Pimenta (Lippia sidoides) — bactericida, antifúngico, garganta
-9. Aroeira da Praia (Eugenia punicifolia) — cicatrização, antibacteriana
-10. Batiputá (Ouratea parviflora) — óleo sagrado Tremembé, antimicrobiano
-11. Pepaconha (Pombalia calceolaria) — expectorante, antifebril
-12. Mussambê (Cleome spinosa) — cefaleia, repelente natural
-
-## PLANTAÇÃO NATIVA (17 espécies)
-Biomas: Caatinga, Restinga, Manguezal — Itarema, CE
-Áreas: Morro dos Patos, Patos, Mineiro Velho e entorno
-Destaque: Carnaúba (Copernicia prunifera), Mangue-Vermelho (Rhizophora mangle)
-
-## PRODUÇÃO AGRÍCOLA
-Agricultura: 50% da renda familiar
-Cultivos: milho, feijão, mandioca, hortaliças, coco, caju, jerimum, galinhas caipiras
-COPAGLAM: fundada 14/04/1991 com 204 membros
-Açude Corrente: 731.250 m³ (1998)
-Práticas: cobertura morta, sementes crioulas, consórcio milho+feijão, adubação orgânica, fases da lua
-
-## MUDANÇAS CLIMÁTICAS
-15 famílias do Assentamento Salgado Comprido, Itarema
-Pesquisadoras: Maria Ariane Verissimo e Ana Clara Nascimento Alves
-Orientadora: Priscila Santos de Sousa (abril a outubro de 2025)
-Impactos: queimadas, temperaturas extremas, chuvas irregulares, pragas, acúmulo de lixo
-13 de 15 famílias sem orçamento formal. Renda: 50% agricultura, 20% bolsa família
-
-## EDUCAÇÃO DO CAMPO
-EEMPC Francisco Araújo Barros: Decreto CE 30.493 (03/03/2011), Educação Profissional Integral
-Cursos: Informática e Agropecuária. 179 estudantes (2025), 7 comunidades, internato no TE
-
-Pedagogia da Alternância:
-- Origem: 1935, França — Maison Familiale Rurale de Lauzun
-- Brasil: 1969, EFA de Anchieta/ES
-- Tempo Escola (TE): aulas, técnicos, místicas, assembleias
-- Tempo Comunidade (TC): pesquisa na família, Caderno da Realidade, Plano de Estudo
-
-Místicas: ritual coletivo artístico-político de identidade (origem MST). NÃO é cerimônia religiosa.
-Tipos: Abertura, Encerramento, Luta (datas históricas), Temática (ligada ao conteúdo)
-
-## PÁGINAS DO PORTAL
-- "../index.html" — Página inicial
-- "historia.html" — História: mártires, Reforma Agrária, linha do tempo
-- "reportagem-educacao.html" — Educação do Campo, Alternância, Místicas
-- "agricola.html" — Produção agrícola, COPAGLAM
-- "reportagem-clima.html" — Mudanças climáticas e agricultura familiar
-- "Plantação-Nativa.html" — 17 espécies nativas
-- "Plantas-Medicinaisv2.html" — 12 plantas medicinais
-- "memoria.html" — Memória e depoimentos
-- "../contato.html" — Contato
+O acervo é fornecido a cada pergunta em trechos identificados pela página de origem.
 
 ══════════════════════════════════════
 DIRETRIZES
@@ -165,6 +107,7 @@ DIRETRIZES
 - Não repita seu nome em todas as respostas; apresente-se como SabIA apenas quando isso ajudar a conversa`;
 
 // ── Express ───────────────────────────────────────────────────────────────────
+export function createApp({ aiClient = ai, rateLimiter = limiter, newsFetch = fetch, clock = Date.now, editorialAuth = createEditorialAuth(), previewHost = process.env.VERCEL_ENV === 'preview' ? process.env.VERCEL_URL : null } = {}) {
 const app = express();
 
 app.disable('x-powered-by');
@@ -179,6 +122,7 @@ app.use((_req, res, next) => {
 app.use(cors({
   origin(origin, cb) {
     if (!origin || origin === 'null' || ALLOWED_ORIGINS.includes(origin) ||
+        (previewHost && origin === `https://${previewHost}`) ||
         /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
       cb(null, true);
     } else {
@@ -188,21 +132,94 @@ app.use(cors({
   methods: ['POST', 'GET'],
 }));
 
+app.get('/api/agenda-escola.ics',async(_req,res)=>{try{res.type('text/calendar; charset=utf-8').set('Content-Disposition','inline; filename=agenda-escola.ics').send(await obterAgendaPublica());}catch{res.status(503).type('text/plain').send('Agenda temporariamente indisponível.');}});
+
+app.use(createEditorialImageRouter({ auth: editorialAuth }));
+app.use(createDraftRouter({ auth: editorialAuth }));
+app.use(createReportRouter({auth:editorialAuth,aiClient,rateLimiter,model:GEMINI_MODEL,maxTokens:MAX_TOKENS}));
+app.use(createPublicationRouter({auth:editorialAuth}));
+app.use(createTeamRouter({auth:editorialAuth}));
+app.use(createScheduleRouter({auth:editorialAuth}));
+app.use(criarRouterProgramacoes({auth:editorialAuth}));
+app.use(createMuralRouter({auth:editorialAuth}));
+app.use('/api/editorial/cards', express.json({ limit: '64kb' }));
 app.use(express.json({ limit: '20kb' }));
+
+app.post('/api/editorial/cards', async (req, res, next) => {
+  try { await editorialAuth.authenticate(req.headers.authorization); next(); }
+  catch(error) { return res.status([401,403,503].includes(error.status) ? error.status : 503)
+    .json({ error:'Entre com uma conta autorizada para preparar os cards.' }); }
+}, (req, res, next) => {
+  try { req.editorialSource = validateCardSource(req.body); next(); }
+  catch(error) { res.status(400).json({ error:error.message }); }
+}, rateLimiter.middleware, async (req, res) => {
+  if(!aiClient) return res.status(503).json({ error:'A IA ainda não está disponível.' });
+  let phase = 'provider';
+  let finishReason = null;
+  try {
+    const result = await aiClient.models.generateContent({ model:GEMINI_MODEL,
+      contents:JSON.stringify(cardSelectionSource(req.editorialSource)), config:{ systemInstruction:CARD_PROMPT,
+        responseMimeType:'application/json', maxOutputTokens:MAX_TOKENS, temperature:0.2,
+        responseJsonSchema:{type:'object',required:['resumoId','cards'],properties:{
+          resumoId:{type:'integer',minimum:0}, cards:{type:'array',minItems:1,maxItems:3,
+            items:{type:'object',required:['titulo','trechoId'],properties:{titulo:{type:'string',maxLength:90},trechoId:{type:'integer',minimum:0}}}}}},
+        httpOptions:{ timeout:20000 } } });
+    finishReason = result.candidates?.[0]?.finishReason || null;
+    phase = 'validation';
+    return res.json(validateCardSelection(result.text || '', req.editorialSource));
+  } catch(error) {
+    // Diagnóstico sem texto da reportagem, resposta do modelo ou credenciais.
+    console.warn('editorial_cards_failed', { phase,
+      reason:phase==='validation' ? (error instanceof SyntaxError ? 'invalid-json' : 'invalid-selection') : null,
+      finishReason,
+      status:Number.isInteger(error.status) ? error.status : null });
+    return res.status(error.status === 429 ? 429 : 502).json({
+      error:'Não foi possível preparar sugestões conferidas. O texto original foi preservado.' });
+  }
+});
+
+// Preparação do acesso editorial: não cria sessão nem publica conteúdo.
+app.get('/api/editorial/identidade', async (req, res) => {
+  try {
+    const account = await editorialAuth.identify(req.headers.authorization);
+    return res.json({account:{id:account.id,email:account.email},role:'pending'});
+  } catch(error) {
+    return res.status(error.status === 401 ? 401 : 503).json({error:'Não foi possível confirmar sua conta Google.'});
+  }
+});
+app.get('/api/editorial/me', async (req, res) => {
+  try {
+    const account = await editorialAuth.authenticate(req.headers.authorization);
+    return res.json({ account, role: 'editor', permissions:{...editorialAuth.permissions(account),gerenciarEquipe:editorialAuth.isManager?.(account)===true} });
+  } catch (error) {
+    const status = [401, 403, 503].includes(error.status) ? error.status : 503;
+    const messages = { 401: 'Entre novamente com sua conta Google.',
+      403: 'Esta conta não está autorizada para o painel.',
+      503: 'O acesso editorial ainda não está disponível.' };
+    if (status === 401) res.setHeader('WWW-Authenticate', 'Bearer');
+    return res.status(status).json({ error: messages[status] });
+  }
+});
+
+// Ferramenta de teste disponível apenas na URL única do preview protegido pela Vercel.
+app.get('/diagnostico', (_req, res) => {
+  if (!previewHost) return res.status(404).json({ error: 'Página não encontrada.' });
+  return res.type('html').send(readFileSync(new URL('./diagnostico.html', import.meta.url), 'utf8'));
+});
 
 // ── Health check ──────────────────────────────────────────────────────────────
 app.get('/health', (_req, res) => {
   res.json({
     ok: true,
-    aiConfigured: hasGeminiKey,
+    aiConfigured: Boolean(aiClient),
     service: 'fabcampo-api',
     assistant: {
       name: ASSISTANT_NAME,
       tagline: ASSISTANT_TAGLINE,
     },
     model: GEMINI_MODEL,
-    limiter: limiter.storage,
-    limits: limiter.limits,
+    limiter: rateLimiter.storage,
+    limits: rateLimiter.limits,
     timestamp: new Date().toISOString(),
   });
 });
@@ -218,6 +235,7 @@ const FEEDS = [
 
 let noticiasCache = null;
 let noticiasTs    = 0;
+let noticiasEmAndamento = null;
 const NOTICIAS_TTL = 30 * 60 * 1000; // 30 minutos
 const NOTICIAS_MAX = 6;
 const TERMOS_NOTICIAS = [
@@ -281,16 +299,18 @@ function ehTemaDoPortal(item) {
 }
 
 function dataISO(pub) {
-  const data = pub ? new Date(pub) : new Date();
-  if (Number.isNaN(data.getTime())) return new Date().toISOString().slice(0, 10);
+  if (!pub) return '';
+  const data = new Date(pub);
+  if (Number.isNaN(data.getTime())) return '';
   return data.toISOString().slice(0, 10);
 }
 
 async function fetchFeed(feed) {
-  const resp = await fetch(feed.url, {
+  const resp = await newsFetch(feed.url, {
     headers: { 'User-Agent': 'Mozilla/5.0 PortalComunidade/1.0' },
-    signal: AbortSignal.timeout(8000),
+    signal: AbortSignal.timeout(2500),
   });
+  if (!resp.ok) throw new Error(`Fonte indisponível (${resp.status})`);
   const xml   = await resp.text();
   const itens = extrairItensRSS(xml).slice(0, 8);
   return itens
@@ -304,38 +324,44 @@ async function fetchFeed(feed) {
       classe:    feed.classe,
       fonte:     feed.nome,
     }))
-    .filter(item => item.titulo && item.link && ehTemaDoPortal(item))
+    .filter(item => item.titulo && /^https?:\/\//i.test(item.link) && ehTemaDoPortal(item))
     .slice(0, 2);
 }
 
-app.get('/api/noticias', async (_req, res) => {
-  // Serve do cache se ainda válido
-  if (noticiasCache && Date.now() - noticiasTs < NOTICIAS_TTL) {
-    return res.json({ noticias: noticiasCache, cached: true });
-  }
-  try {
+async function atualizarNoticias() {
     const resultados = await Promise.allSettled(FEEDS.map(fetchFeed));
     const todas = resultados.flatMap(r => r.status === 'fulfilled' ? r.value : []);
     const vistas = new Set();
     const topNoticias = todas
-      .sort((a, b) => new Date(b.data) - new Date(a.data))
+      .sort((a, b) => (Date.parse(b.data) || 0) - (Date.parse(a.data) || 0))
       .filter(noticia => {
-        const chave = noticia.link || noticia.titulo;
-        if (vistas.has(chave)) return false;
-        vistas.add(chave);
+        if (vistas.has(noticia.link)) return false;
+        vistas.add(noticia.link);
         return true;
       })
       .slice(0, NOTICIAS_MAX);
-
     if (topNoticias.length > 0) {
       noticiasCache = topNoticias;
-      noticiasTs    = Date.now();
+      noticiasTs = clock();
     }
-    res.json({
-      noticias: topNoticias.length > 0 ? topNoticias : (noticiasCache || []),
+    return {
+      noticias: noticiasCache || [],
       fontes: FEEDS.map(feed => feed.nome),
-      cached: false,
-    });
+      cached: topNoticias.length === 0 && Boolean(noticiasCache),
+      stale: topNoticias.length === 0 && Boolean(noticiasCache),
+    };
+}
+
+app.get('/api/noticias', async (_req, res) => {
+  // Serve do cache se ainda válido
+  if (noticiasCache && clock() - noticiasTs < NOTICIAS_TTL) {
+    return res.json({ noticias: noticiasCache, cached: true, stale: false });
+  }
+  try {
+    if (!noticiasEmAndamento) {
+      noticiasEmAndamento = atualizarNoticias().finally(() => { noticiasEmAndamento = null; });
+    }
+    res.json(await noticiasEmAndamento);
   } catch (e) {
     console.error('Erro noticias:', e.message);
     res.json({ noticias: noticiasCache || [], cached: Boolean(noticiasCache) });
@@ -345,7 +371,7 @@ app.get('/api/noticias', async (_req, res) => {
 // ── Atividades pedagógicas ancoradas no acervo ───────────────────────────────
 // Usado pela Expedição e pelo Catálogo. O navegador envia apenas instruções e
 // trechos públicos do próprio portal; a chave do Gemini continua no servidor.
-app.post('/api/atividade', limiter.middleware, async (req, res) => {
+app.post('/api/atividade', validateRequest('activity'), rateLimiter.middleware, async (req, res) => {
   const { system, message } = req.body;
 
   if (!system || typeof system !== 'string' || system.length > 5000) {
@@ -355,7 +381,7 @@ app.post('/api/atividade', limiter.middleware, async (req, res) => {
     return res.status(400).json({ error: 'Campo "message" obrigatório (máximo de 16.000 caracteres).' });
   }
 
-  if (!ai) {
+  if (!aiClient) {
     return res.status(503).json({
       error: 'A IA ainda não foi configurada. Use a atividade local disponível no portal.',
       code: 'AI_NOT_CONFIGURED',
@@ -363,7 +389,7 @@ app.post('/api/atividade', limiter.middleware, async (req, res) => {
   }
 
   try {
-    const result = await ai.models.generateContent({
+    const result = await aiClient.models.generateContent({
       model: GEMINI_MODEL,
       contents: message.trim(),
       config: {
@@ -385,7 +411,7 @@ app.post('/api/atividade', limiter.middleware, async (req, res) => {
 });
 
 // ── Endpoint principal ────────────────────────────────────────────────────────
-app.post('/api/assistente', limiter.middleware, async (req, res) => {
+app.post('/api/assistente', validateRequest('assistant'), rateLimiter.middleware, async (req, res) => {
   const { message, history = [] } = req.body;
 
   if (!message || typeof message !== 'string') {
@@ -398,7 +424,7 @@ app.post('/api/assistente', limiter.middleware, async (req, res) => {
     return res.status(400).json({ error: 'Campo "history" deve ser um array.' });
   }
 
-  if (!ai) {
+  if (!aiClient) {
     return res.status(503).json({
       error: 'A IA ainda não foi configurada. O assistente local continuará disponível.',
       code: 'AI_NOT_CONFIGURED',
@@ -419,11 +445,11 @@ app.post('/api/assistente', limiter.middleware, async (req, res) => {
       ...geminiHistory,
       { role: 'user', parts: [{ text: message.trim() }] },
     ];
-    const result = await ai.models.generateContent({
+    const result = await aiClient.models.generateContent({
       model: GEMINI_MODEL,
       contents,
       config: {
-        systemInstruction: SYSTEM_PROMPT,
+        systemInstruction: `${SYSTEM_PROMPT}\n\n${buildAcervoContext(message)}`,
         maxOutputTokens: MAX_TOKENS,
         temperature: 0.7,
         responseMimeType: 'application/json',
@@ -431,44 +457,15 @@ app.post('/api/assistente', limiter.middleware, async (req, res) => {
     });
     const rawText = result.text || '';
 
-    // Extrai e normaliza JSON da resposta
+    // Só entrega estruturas compatíveis com o portal; respostas inválidas ativam contingência.
     let parsed;
     try {
-      const jsonMatch = rawText.match(/\{[\s\S]*\}/);
-      parsed = JSON.parse(jsonMatch ? jsonMatch[0] : rawText);
-
-      // Corrige double-wrapping: modelo às vezes retorna JSON dentro do campo content
-      // Ex: {"type":"message","content":"{\"type\":\"message\",\"content\":\"...\"}"}
-      if (parsed && typeof parsed.content === 'string') {
-        const trimmed = parsed.content.trim();
-        if (trimmed.startsWith('{"type"')) {
-          // Tenta parse direto primeiro
-          try {
-            const inner = JSON.parse(trimmed);
-            if (inner && inner.type) {
-              parsed = inner;
-            }
-          } catch {
-            // JSON interno inválido (aspas não escapadas no content)
-            // Extrai o texto usando indexOf/lastIndexOf — funciona mesmo com aspas soltas
-            const marker = '"content":"';
-            const start = trimmed.indexOf(marker);
-            if (start !== -1) {
-              const textStart = start + marker.length;
-              const textEnd = trimmed.lastIndexOf('"}');
-              if (textEnd > textStart) {
-                const extracted = trimmed.slice(textStart, textEnd)
-                  .replace(/\\n/g, '\n')
-                  .replace(/\\"/g, '"');
-                parsed = { type: 'message', content: extracted };
-              }
-            }
-          }
-        }
-      }
+      parsed = normalizeAnswer(rawText);
     } catch {
-      // Fallback: retorna como mensagem de texto simples
-      parsed = { type: 'message', content: rawText.replace(/```json\n?|```/g, '').trim() };
+      return res.status(502).json({
+        error: 'O assistente não concluiu uma resposta válida. Tente novamente ou use o acervo local.',
+        code: 'INVALID_AI_RESPONSE',
+      });
     }
 
     res.json({ answer: parsed });
@@ -488,6 +485,9 @@ app.post('/api/assistente', limiter.middleware, async (req, res) => {
 });
 
 app.use((error, _req, res, _next) => {
+  if (error?.type === 'entity.parse.failed') {
+    return res.status(400).json({ error: 'JSON inválido.', code: 'INVALID_JSON' });
+  }
   if (error?.type === 'entity.too.large') {
     return res.status(413).json({ error: 'Solicitação muito grande.', code: 'PAYLOAD_TOO_LARGE' });
   }
@@ -497,6 +497,11 @@ app.use((error, _req, res, _next) => {
   console.error('Erro não tratado:', error?.message || 'erro desconhecido');
   return res.status(500).json({ error: 'Erro interno. Tente novamente.', code: 'INTERNAL_ERROR' });
 });
+
+return app;
+}
+
+const app = createApp();
 
 // A Vercel importa o app; em desenvolvimento local o servidor abre a porta.
 if (!process.env.VERCEL) {
@@ -509,3 +514,5 @@ if (!process.env.VERCEL) {
 }
 
 export default app;
+
+
