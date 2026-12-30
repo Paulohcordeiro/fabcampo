@@ -9,13 +9,13 @@ fabcampo.com.br
 Repositório:
 
 ```text
-https://github.com/paulocunha1009/fabcampo
+https://github.com/Paulohcordeiro/fabcampo
 ```
 
 Site atual do GitHub Pages:
 
 ```text
-https://paulocunha1009.github.io/fabcampo/
+https://paulohcordeiro.github.io/fabcampo/
 ```
 
 ---
@@ -38,7 +38,7 @@ Esse arquivo já foi criado na raiz do projeto.
 
 No GitHub:
 
-1. Acesse o repositório `paulocunha1009/fabcampo`.
+1. Acesse o repositório `Paulohcordeiro/fabcampo`.
 2. Entre em **Settings**.
 3. Clique em **Pages**.
 4. Em **Custom domain**, coloque:
@@ -73,10 +73,10 @@ Crie quatro registros do tipo `A` para `fabcampo.com.br`:
 Crie um registro do tipo `CNAME`:
 
 ```text
-www.fabcampo.com.br -> paulocunha1009.github.io
+www.fabcampo.com.br -> paulohcordeiro.github.io
 ```
 
-Não coloque `/fabcampo` no DNS. O CNAME do `www` deve apontar apenas para `paulocunha1009.github.io`.
+Não coloque `/fabcampo` no DNS. O CNAME do `www` deve apontar apenas para `paulohcordeiro.github.io`.
 
 ---
 

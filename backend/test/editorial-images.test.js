@@ -35,7 +35,7 @@ test('upload grava só imagem identificada pelo conteúdo, no repositório e bra
   const body = JSON.parse(calls[1].options.body);
   assert.equal(body.branch,'editorial-rascunhos');
   assert.equal(body.content,bytes.toString('base64'));
-  assert.match(calls[1].url,/repos\/paulocunha1009\/fabcampo\/contents\/img\/editorial\//);
+  assert.match(calls[1].url,/repos\/Paulohcordeiro\/fabcampo\/contents\/img\/editorial\//);
   assert.ok(!('sha' in body));
 });
 test('upload reutiliza a mesma imagem e recusa sobrescrever conteúdo diferente', async () => {

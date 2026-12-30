@@ -4,6 +4,8 @@ import {Redis} from '@upstash/redis';
 import {createDraftStore} from './editorial-drafts.js';
 import {createPublicationService} from './editorial-publication.js';
 const fail=(status,message)=>Object.assign(Error(message),{status});
+// Nome atual e anterior da conta. O dono e o repositório são conferidos pelos IDs, que não mudam.
+const donos=['Paulohcordeiro','paulocunha1009'];
 const id=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const CAS="local raw=redis.call('GET',KEYS[1]);local rev=0;if raw then rev=cjson.decode(raw).revisao end;if rev~=tonumber(ARGV[1]) then return 0 end;redis.call('SET',KEYS[1],ARGV[2]);return 1";
 function envRedis(){const url=process.env.UPSTASH_REDIS_REST_URL||process.env.UPSTASH_REDIS_REST_KV_REST_API_URL,token=process.env.UPSTASH_REDIS_REST_TOKEN||process.env.UPSTASH_REDIS_REST_KV_REST_API_TOKEN;return url&&token?new Redis({url,token}):null;}
@@ -16,7 +18,7 @@ export function validarPublicacaoProgramada(input,now=Date.now()){
 export async function conferirExecutor(authorization,{request=fetch,now=Date.now()}={}){
  if(typeof authorization!=='string'||!authorization.startsWith('Bearer ')||authorization.length>16000)throw fail(401,'Executor não autorizado.');
  try{const parts=authorization.slice(7).split('.');if(parts.length!==3)throw Error();const header=JSON.parse(Buffer.from(parts[0],'base64url')),payload=JSON.parse(Buffer.from(parts[1],'base64url'));
- if(header.alg!=='RS256'||typeof header.kid!=='string'||payload.iss!=='https://token.actions.githubusercontent.com'||payload.aud!=='https://fabcampo-api.vercel.app/api/editorial/executar-programacoes'||!Number.isFinite(payload.exp)||payload.exp<=now/1000||!Number.isFinite(payload.iat)||payload.iat>now/1000+30||now/1000-payload.iat>600||(payload.sub!=='repo:paulocunha1009@226371118/fabcampo@1225861130:ref:refs/heads/main'||payload.repository_id!=='1225861130'||payload.repository_owner_id!=='226371118')||payload.workflow_ref!=='paulocunha1009/fabcampo/.github/workflows/publicacoes-programadas.yml@refs/heads/main')throw Error();
+ if(header.alg!=='RS256'||typeof header.kid!=='string'||payload.iss!=='https://token.actions.githubusercontent.com'||payload.aud!=='https://fabcampo-api.vercel.app/api/editorial/executar-programacoes'||!Number.isFinite(payload.exp)||payload.exp<=now/1000||!Number.isFinite(payload.iat)||payload.iat>now/1000+30||now/1000-payload.iat>600||(!donos.some(dono=>payload.sub===`repo:${dono}@226371118/fabcampo@1225861130:ref:refs/heads/main`)||payload.repository_id!=='1225861130'||payload.repository_owner_id!=='226371118')||!donos.some(dono=>payload.workflow_ref===`${dono}/fabcampo/.github/workflows/publicacoes-programadas.yml@refs/heads/main`))throw Error();
  const r=await request('https://token.actions.githubusercontent.com/.well-known/jwks',{redirect:'error',signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error();const keys=await r.json(),jwk=keys.keys.find(k=>k.kid===header.kid&&k.kty==='RSA');if(!jwk||!verify('RSA-SHA256',Buffer.from(parts[0]+'.'+parts[1]),createPublicKey({key:jwk,format:'jwk'}),Buffer.from(parts[2],'base64url')))throw Error();return true;
  }catch{throw fail(401,'Executor não autorizado.');}
 }

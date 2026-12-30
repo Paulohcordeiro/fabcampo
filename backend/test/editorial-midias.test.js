@@ -9,7 +9,7 @@ const news = {titulo:'Título de teste',resumo:'Resumo de teste',categoria:'Port
 
 test('prévia recupera fotos ainda não publicadas sem alterar caminhos do rascunho',()=>{
   const path='img/editorial/'+'a'.repeat(64)+'.webp';
-  assert.equal(imagemPrevia(path),'https://raw.githubusercontent.com/paulocunha1009/fabcampo/editorial-rascunhos/'+path);
+  assert.equal(imagemPrevia(path),'https://raw.githubusercontent.com/Paulohcordeiro/fabcampo/editorial-rascunhos/'+path);
   assert.equal(imagemPrevia('img/galeria/educacao-escola.jpg'),'https://fabcampo.com.br/img/galeria/educacao-escola.jpg');
   assert.throws(()=>imagemPrevia('javascript:alert(1)'));
 });

@@ -9,7 +9,7 @@ Documento de referência para estudantes, professores e demais participantes res
 | Componente | Serviço | Endereço ou projeto | Branch de produção |
 |---|---|---|---|
 | Portal público | GitHub Pages | `https://fabcampo.com.br` | `master` |
-| Código-fonte | GitHub | `paulocunha1009/fabcampo` | `main` e `master` sincronizadas |
+| Código-fonte | GitHub | `Paulohcordeiro/fabcampo` | `main` e `master` sincronizadas |
 | Backend da IA | Vercel | projeto `fabcampo-api` | `main` |
 | API pública | Vercel | `https://fabcampo-api.vercel.app` | — |
 | Inteligência artificial | Google Gemini API | `gemini-2.5-flash-lite` | — |
@@ -78,7 +78,7 @@ O GitHub pode desativar workflows agendados de repositórios públicos após lon
 2. Confirmar que a branch publicada é `master` e a pasta é `/ (root)`.
 3. Confirmar que o arquivo `CNAME` contém somente `fabcampo.com.br`.
 4. Conferir os registros DNS conforme `DOMINIO_OFICIAL.md`.
-5. Testar temporariamente `https://paulocunha1009.github.io/fabcampo/` para separar falha de deploy de falha de domínio.
+5. Testar temporariamente `https://paulohcordeiro.github.io/fabcampo/` para separar falha de deploy de falha de domínio.
 
 ### O portal abre, mas a IA não responde
 
@@ -203,7 +203,7 @@ Essas metas são referências internas, não garantias contratuais dos serviços
 
 - contato público da escola: `franciscoaraujo@escola.ce.gov.br`;
 - telefone público: `(88) 99324-1011`;
-- repositório: `https://github.com/paulocunha1009/fabcampo`;
+- repositório: `https://github.com/Paulohcordeiro/fabcampo`;
 - documentação da API: `backend/DEPLOY_VERCEL.md`;
 - domínio e DNS: `DOMINIO_OFICIAL.md`;
 - privacidade: `https://fabcampo.com.br/privacidade.html`.

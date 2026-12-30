@@ -15,7 +15,7 @@ function fixture({enabled=true,record=article}={}){
   state.files.set('sitemap.xml',Buffer.from('<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://fabcampo.com.br/pages/manual.html</loc></url></urlset>'));
   const response=(data,status=200)=>({ok:status>=200&&status<300,status,json:async()=>data});
   const request=async(url,options)=>{
-    const api=new URL(url),route=api.pathname.replace('/repos/paulocunha1009/fabcampo',''),method=options.method;
+    const api=new URL(url),route=api.pathname.replace('/repos/Paulohcordeiro/fabcampo',''),method=options.method;
     assert.equal(options.headers.Authorization,'Bearer test-only');
     if(method==='GET'){
       if(route==='/git/ref/heads/master')return response({object:{sha:state.head}});

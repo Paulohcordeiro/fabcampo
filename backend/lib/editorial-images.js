@@ -2,7 +2,7 @@ import express from 'express';
 import sharp from 'sharp';
 import { createHash } from 'node:crypto';
 
-const repo = 'paulocunha1009/fabcampo';
+const repo = 'Paulohcordeiro/fabcampo';
 const failure = (status, message) => Object.assign(new Error(message), { status });
 
 export async function normalizeEditorialImage(bytes, usage = 'capa') {

@@ -8,7 +8,7 @@ import {acervoCatalogo,acervoPath,validarAcervo,analisarAcervo,aplicarAcervo,tit
 import {validarBlocos} from './editorial-blocks.mjs';
 import {validarPosicaoFoto,conferirPosicoesFotos} from './editorial-photo-layout.mjs';
 
-const repo='paulocunha1009/fabcampo',branch='master';
+const repo='Paulohcordeiro/fabcampo',branch='master';
 const fail=(status,message)=>Object.assign(new Error(message),{status});
 const digest=value=>createHash('sha256').update(value).digest('hex');
 const escapeHTML=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));

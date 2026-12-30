@@ -6,7 +6,7 @@ Este procedimento documenta a API oficial usada pelo portal público.
 
 - frontend permanece no GitHub Pages;
 - projeto Vercel: `fabcampo-api`;
-- repositório: `paulocunha1009/fabcampo`;
+- repositório: `Paulohcordeiro/fabcampo`;
 - endpoint público: `https://fabcampo-api.vercel.app`;
 - diretório raiz na Vercel: `backend`;
 - branch de produção da API: `main`;
@@ -19,7 +19,7 @@ Este procedimento documenta a API oficial usada pelo portal público.
 ## 1. Importar o projeto
 
 1. Na Vercel, escolha **Add New > Project**.
-2. Importe `paulocunha1009/fabcampo`.
+2. Importe `Paulohcordeiro/fabcampo`.
 3. Use o nome `fabcampo-api`.
 4. Configure **Root Directory** como `backend`.
 5. Configure **Production Branch** como `main`.

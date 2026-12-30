@@ -7,7 +7,7 @@ function text(value,max){if(typeof value!=='string'||value.length>max)throw new 
 function url(value,{preview=false,image=false}={}){
   if(!value)return '';
   if(typeof value!=='string'||value.length>2000||/[\s\\]/.test(value)||value.startsWith('//'))throw new Error('Endereço inválido.');
-  if(preview && /^img\/editorial\/[a-f0-9]{64}\.webp$/.test(value))return 'https://raw.githubusercontent.com/paulocunha1009/fabcampo/editorial-rascunhos/'+value;
+  if(preview && /^img\/editorial\/[a-f0-9]{64}\.webp$/.test(value))return 'https://raw.githubusercontent.com/Paulohcordeiro/fabcampo/editorial-rascunhos/'+value;
   const parsed=new URL(value,origin+'/');
   if(parsed.protocol!=='https:'||parsed.username||parsed.password)throw new Error('Use endereço HTTPS.');
   if(image && !/\.(?:webp|png|jpe?g)(?:$|\?)/i.test(parsed.pathname+parsed.search))throw new Error('Formato de imagem inválido.');

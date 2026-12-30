@@ -23,7 +23,7 @@ test('pesquisa e arquivo privados não entram no HTML; textos não executam marc
   for(const secret of ['PESQUISA_PRIVADA_123','ARQUIVO_PRIVADO_456','SEGREDO_789'])assert.ok(!html.includes(secret));
 });
 test('prévia usa imagens da branch de rascunhos e página final usa o domínio oficial',()=>{
-  assert.ok(renderEditorialPage(record).includes('raw.githubusercontent.com/paulocunha1009/fabcampo/editorial-rascunhos/'));
+  assert.ok(renderEditorialPage(record).includes('raw.githubusercontent.com/Paulohcordeiro/fabcampo/editorial-rascunhos/'));
   const html=renderEditorialPage(record,{preview:false});assert.ok(!html.includes('raw.githubusercontent.com'));assert.ok(html.includes('https://fabcampo.com.br/img/editorial/'));
   for(const input of [{...record,fotos:Array.from({length:11},(_,i)=>photo(i))},{...record,fotos:[{...photo(),imagem:'javascript:alert(1)',capaImagem:''}]},{...record,video:'https://evil.test/watch?v=abcdefghijk'},{...record,data:'2026-02-30'}])assert.throws(()=>renderEditorialPage(input));
 });
