@@ -50,7 +50,7 @@ export function validarFotos(value = []) {
 // Imagens editoriais permanecem na branch de preparação até a publicação.
 export function imagemPrevia(value) {
   if (/^img\/editorial\/[a-f0-9]{64}\.webp$/.test(value)) {
-    return 'https://raw.githubusercontent.com/paulocunha1009/fabcampo/editorial-rascunhos/' + value;
+    return 'https://raw.githubusercontent.com/Paulohcordeiro/fabcampo/editorial-rascunhos/' + value;
   }
   const url = new URL(value, 'https://fabcampo.com.br/');
   if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) throw new Error('Endereço de imagem inválido.');

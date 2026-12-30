@@ -502,7 +502,7 @@ O projeto é compatível com GitHub Pages porque:
 
 ### Configuração oficial
 
-1. Repositório: `paulocunha1009/fabcampo`.
+1. Repositório: `Paulohcordeiro/fabcampo`.
 2. Em **Settings > Pages**, publicar a branch `master` e a pasta `/ (root)`.
 3. Manter o arquivo `CNAME` com `fabcampo.com.br`.
 4. Publicar o frontend na `master`; alterações do backend usam `main` e implantação separada na Vercel. Não substituir um histórico pelo outro nem sincronizar as branches integralmente para mudanças visuais.

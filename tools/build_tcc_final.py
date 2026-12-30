@@ -437,7 +437,7 @@ def build():
 
     add_heading(doc, "Apêndice A — Link e evidências do produto", 1)
     add_labelled(doc, "Portal publicado:", "https://fabcampo.com.br/")
-    add_labelled(doc, "Repositório:", "github.com/paulocunha1009/fabcampo")
+    add_labelled(doc, "Repositório:", "github.com/Paulohcordeiro/fabcampo")
     add_labelled(doc, "Tecnologias:", "HTML5, CSS3, JavaScript, JSON, GitHub Pages, Node.js e backend opcional para IA.")
     add_labelled(doc, "Documentação técnica:", "DOCUMENTACAO_UNIFICADA.md e documentação do repositório local.")
 
